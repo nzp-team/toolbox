@@ -47,7 +47,7 @@ cd /workspace/repos/vril-engine
 
 case "$MODE" in
     cppcheck)
-        exec cppcheck --force --error-exitcode=1 .
+        exec cppcheck --force --error-exitcode=1 '-DEM_JS(ret,name,args,...)=ret name args' .
         ;;
     clang-analysis)
         exec scan-build --status-bugs make -f Makefile.sdl CC=clang
