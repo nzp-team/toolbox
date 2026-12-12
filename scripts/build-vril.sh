@@ -8,6 +8,7 @@ set -e
 show_help() {
     echo "Usage: nzp build-vril --target <target> [--clean] [-- make_args...]"
     echo "Supported targets:"
+    echo "  web"
     echo "  linux-x86_64"
     echo "  linux-x86"
     echo "  linux-arm64"
@@ -63,6 +64,9 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "$TARGET" in
+    web)
+        MAKEFILE="Makefile.web"
+        ;;
     linux-x86_64)
         MAKEFILE="Makefile.sdl"
         ;;
