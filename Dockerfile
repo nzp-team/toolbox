@@ -13,6 +13,38 @@ RUN apt-get update && apt-get install -y \
 
 RUN python3 -m pip install textual==7.5.0 --ignore-installed --break-system-packages
 
+FROM node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS node
+
+FROM native AS web-tools
+
+ARG EMSCRIPTEN_VERSION=4.0.20
+
+COPY --from=node /usr/local/ /usr/local/
+ENV NODE_PATH=/opt/web/node_modules
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
+COPY config/web/package.json config/web/package-lock.json /opt/web/
+RUN npm ci --prefix /opt/web --omit=dev --ignore-scripts && \
+    /opt/web/node_modules/.bin/playwright install --with-deps chromium firefox webkit && \
+    npm cache clean --force && rm -rf /var/lib/apt/lists/*
+
+ENV EMSDK=/opt/emsdk
+ENV EM_CONFIG=/opt/emsdk/.emscripten
+ENV PATH="/opt/emsdk:/opt/emsdk/upstream/emscripten:${PATH}"
+RUN git clone --depth 1 --branch "$EMSCRIPTEN_VERSION" https://github.com/emscripten-core/emsdk.git "$EMSDK" && \
+    "$EMSDK/emsdk" install "$EMSCRIPTEN_VERSION" && \
+    "$EMSDK/emsdk" activate "$EMSCRIPTEN_VERSION" && \
+    emcc --version
+
+RUN printf '#include <SDL.h>\n#include <SDL_mixer.h>\nint main(void) { return 0; }\n' > /tmp/web-check.c && \
+    emcc -O3 -flto -sUSE_SDL=2 --use-port=sdl2_mixer:formats=mp3 /tmp/web-check.c -o /tmp/web-check.js && \
+    rm /tmp/web-check.c /tmp/web-check.js /tmp/web-check.wasm
+
+COPY scripts/ /opt/scripts/
+COPY config/ /workspace/config/
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh /opt/scripts/*.sh
+ENTRYPOINT ["/entrypoint.sh"]
+
 FROM --platform=linux/amd64 free60/libxenon@sha256:6612a82ac5a9ce23ec5d873693bf8fa875caca4dffeb9e80707c79cd82d9fed4 AS xbox360-sdk
 
 RUN apt-get update && apt-get install -y --no-install-recommends python3 git ca-certificates && \
@@ -577,7 +609,7 @@ RUN mkdir -p /opt/foreign/usr/lib /opt/foreign/usr/include /opt/foreign/lib && \
       fi; \
     done
 
-FROM native
+FROM web-tools
 
 ARG TARGETARCH
 

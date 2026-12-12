@@ -101,5 +101,6 @@ docker run --platform=linux/amd64 --rm --shm-size=512m $DOCKER_TTY_FLAGS \
     -e TOOLBOX_HOST_ARCH=$(arch) \
     -e TOOLBOX_ROOT=$TOOLBOX_ROOT \
     -e TOOLBOX_WINE_PATH=$(which wine) \
+    -e VRIL_WEB_BROWSER \
     "$IMAGE_NAME" \
     "$@"

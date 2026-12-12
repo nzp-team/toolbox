@@ -75,6 +75,7 @@ docker run --platform=linux/amd64 --rm --shm-size=512m %DOCKER_TTY_FLAGS% ^
     -v "%TOOLBOX_ROOT%/game:/workspace/game" ^
     -e TOOLBOX_HOST_OS="Windows" ^
     -e TOOLBOX_HOST_ARCH="x86_64" ^
+    -e VRIL_WEB_BROWSER ^
     -e TOOLBOX_ROOT=%TOOLBOX_ROOT% ^
     "%IMAGE_NAME%" %*
 

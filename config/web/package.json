@@ -1,0 +1,10 @@
+{
+  "name": "nzp-toolbox-web",
+  "private": true,
+  "description": "Vril WASM test runner",
+  "dependencies": {
+    "playwright": "1.62.1",
+    "fflate": "0.8.3",
+    "js-sha256": "0.11.1"
+  }
+}
